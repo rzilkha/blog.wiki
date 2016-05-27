@@ -10,8 +10,8 @@
 
 Db Loader Class - following the entire code not including 
 the database inserts - , we need to implement the insert method 
-
-public class ResultDbLoader {
++
++public class ResultDbLoader {
 
     private JdbcTemplate jdbcTemplate;
     private Gson gson = new Gson();
