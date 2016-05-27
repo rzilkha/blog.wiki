@@ -11,13 +11,13 @@ Your job is to load all this records into a relational database after manipulati
 
 First , lets define our schema and give a small example :
 
-`Schema:  `
-`CREATE TABLE surveyResults (`
-``id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,`
-`personId int  ,`
-`townId int  ,`
-`surveryAnswers text ,`
-`)ENGINE=InnoDB;`
+``Schema:  ``
+``CREATE TABLE surveyResults (``
+```id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,``
+``personId int  ,``
+``townId int  ,``
+``surveryAnswers text ,``
+``)ENGINE=InnoDB;``
 
  
 
