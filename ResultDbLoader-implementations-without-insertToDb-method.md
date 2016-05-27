@@ -1,5 +1,5 @@
 
-```public class ResultDbLoader {
+public class ResultDbLoader {
     private JdbcTemplate jdbcTemplate;
     private Gson gson = new Gson();
     public ResultDbLoader() {
@@ -32,4 +32,4 @@ private BufferedReader getBufferedReader(String csvFile) throws FileNotFoundExce
         br = new BufferedReader(new FileReader(csvFile));
         return br;
     }
-}```
+} 
