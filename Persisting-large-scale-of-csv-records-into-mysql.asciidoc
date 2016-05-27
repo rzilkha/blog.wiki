@@ -11,11 +11,9 @@
 Db Loader Class - following the entire code not including 
 the database inserts - , we need to implement the insert method 
 
-+public class ResultDbLoader {
-
+public class ResultDbLoader {
     private JdbcTemplate jdbcTemplate;
     private Gson gson = new Gson();
-
     public ResultDbLoader() {
         DriverManagerDataSource driverManagerDataSource = new DriverManagerDataSource();
         driverManagerDataSource.setUrl("jdbc:mysql://localhost:3306/survery_db");
@@ -24,7 +22,6 @@ the database inserts - , we need to implement the insert method
         driverManagerDataSource.setDriverClassName("com.mysql.jdbc.Driver");
         jdbcTemplate = new JdbcTemplate(driverManagerDataSource);
     }
-
     private Record createRecord(String[] csvLine, int townId) {
         int personId = Integer.valueOf(csvLine[0]);
         String q1 = csvLine[1];
@@ -41,12 +38,7 @@ the database inserts - , we need to implement the insert method
         record.surveryAnswers = surveryAnswersJson;
         return record;
     }
-
     public void insertInputToDb(String csvFile, int townId) throws IOException {
         //TODO Implement insert 
-    }
-
-    public static void main(String[] args) throws IOException {
-        
     }
 }
