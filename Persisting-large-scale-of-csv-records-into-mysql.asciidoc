@@ -7,3 +7,5 @@
     `public String surveryAnswers;`
     `public int townId;`
 `}`
+
+sddfdsfsf
