@@ -10,6 +10,7 @@
  DAO  
 ` public class Record {`
     `public int personId;`
+
     `public String surveryAnswers;`
     `public int townId;`
 `}`
