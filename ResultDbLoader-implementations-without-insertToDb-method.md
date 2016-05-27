@@ -1,7 +1,8 @@
-
+```javascript
 public class ResultDbLoader {
     private JdbcTemplate jdbcTemplate;
     private Gson gson = new Gson();
+```
     public ResultDbLoader() {
         DriverManagerDataSource driverManagerDataSource = new DriverManagerDataSource();
         driverManagerDataSource.setUrl("jdbc:mysql://localhost:3306/surveys");
@@ -32,4 +33,4 @@ private BufferedReader getBufferedReader(String csvFile) throws FileNotFoundExce
         br = new BufferedReader(new FileReader(csvFile));
         return br;
     }
-} 
+}  
