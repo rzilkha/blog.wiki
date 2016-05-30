@@ -85,12 +85,28 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
         jdbcTemplate.execute(loadFromFileQuery);
     }
 ```
+
+#Solution 5 - use jdbc input stream load 
+```java
+  String query =
+            "LOAD DATA LOCAL INFILE 'input.csv' INTO TABLE survery_results  FIELDS TERMINATED BY ',' ESCAPED BY '\"' ENCLOSED BY '\"' LINES TERMINATED BY '\\n'";
+        Connection conn = jdbcTemplate.getDataSource().getConnection();
+        PreparedStatement statement;
+        statement = conn.prepareStatement(query);
+        com.mysql.jdbc.PreparedStatement mysqlStatement;
+        mysqlStatement = statement.unwrap(com.mysql.jdbc.PreparedStatement.class);
+        mysqlStatement.setLocalInfileInputStream(new CustomInputStream(getBufferedReader(csvFile),townId));
+        mysqlStatement.execute();
+```
 ## Custom input stream implementation 
 
  
 ```java
  
+package com.leadspace.bulk.target.list.amq;
 import com.google.gson.Gson;
+import org.apache.commons.lang3.StringEscapeUtils;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -134,7 +150,7 @@ public class CustomInputStream extends InputStream {
         surveryAnswers.add(q3);
         String surveryAnswersJson = gson.toJson(surveryAnswers);
         builder.append(String
-            .format("%d,%d,\"%s\"", personId, townId, surveryAnswersJson));
+            .format("%d,%d,%s", personId, townId, StringEscapeUtils.escapeCsv(surveryAnswersJson)));
         builder.append("\n");
         currentRecord = builder.toString().getBytes();
     }
@@ -155,5 +171,6 @@ public class CustomInputStream extends InputStream {
         return retValue;
     }
 }
+
 ```
   
