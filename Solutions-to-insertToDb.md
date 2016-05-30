@@ -83,38 +83,91 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
         jdbcTemplate.execute(loadFromFileQuery);
     }
 ```
-#Solution 5 - Use Inputstream at
-```java
+#Solution 5 - Use Inputstream and loadFromfile
+
+```java 
  public void insertInputToDbByLoadFromInputStream(String csvFile, int townId)
         throws IOException, SQLException {
-        BufferedReader br = getBufferedReader(csvFile);
-        String line;
-         boolean firstSkipped = false;
-        List<InputStream> inputStreams = new ArrayList<>();
-        while ((line = br.readLine()) != null) {
-            StringBuilder builder = new StringBuilder();
-            if (!firstSkipped) {
-                firstSkipped = true;
-                continue;
-            }
-            Record record = createRecord(line.split(","), townId);
-            builder.append(String
-                .format("%d,%d,\"%s\"", record.personId, record.townId, record.surveryAnswers));
-            builder.append("\n");
-            byte[] lineByteArray = builder.toString().getBytes();
-            inputStreams.add(new ByteArrayInputStream(lineByteArray));
-        }
-        SequenceInputStream sequenceInputStream = new SequenceInputStream(Collections.enumeration(inputStreams));
         String query =
             "LOAD DATA LOCAL INFILE 'input.csv' INTO TABLE survery_results  FIELDS TERMINATED BY ',' ESCAPED BY '\"' ENCLOSED BY '\"' LINES TERMINATED BY '\\n'";
         Connection conn = jdbcTemplate.getDataSource().getConnection();
         PreparedStatement statement;
         statement = conn.prepareStatement(query);
-        com.mysql.jdbc.PreparedStatement mysqlStatement = null;
+        com.mysql.jdbc.PreparedStatement mysqlStatement;
         mysqlStatement = statement.unwrap(com.mysql.jdbc.PreparedStatement.class);
-         if (mysqlStatement == null) {
-            return;
-        }
-        mysqlStatement.setLocalInfileInputStream(sequenceInputStream);
+        mysqlStatement.setLocalInfileInputStream(new CustomInputStream(getBufferedReader(csvFile),townId));
         mysqlStatement.execute();
     }
+
+## Custom input stream implementation 
+
+## First we create a custom input stream to be used later by jdbc 
+```java
+package com.leadspace.bulk.target.list.amq;
+import com.google.gson.Gson;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+public class CustomInputStream extends InputStream {
+    BufferedReader bufferedReader;
+    private Gson gson = new Gson();
+    private int townId;
+    private byte[] currentRecord;
+    private int currentBufferIndex;
+
+    public CustomInputStream(BufferedReader bufferedReader, int townId) throws IOException {
+        this.bufferedReader = bufferedReader;
+        this.townId = townId;
+        //skip headers
+        bufferedReader.readLine();
+        getNextRecord();
+    }
+
+    private void getNextRecord() throws IOException {
+        String csvLineString = bufferedReader.readLine();
+        String[] csvLine;
+        if(csvLineString!=null){
+            csvLine = csvLineString.split(",");
+        }else{
+            currentRecord=null;
+            return;
+        }
+        currentBufferIndex=0;
+        StringBuilder builder = new StringBuilder();
+        int personId = 0;
+        personId = Integer.valueOf(csvLine[0]);
+        String q1 = csvLine[1];
+        String q2 = csvLine[2];
+        String q3 = csvLine[3];
+        List<String> surveryAnswers = new ArrayList<>();
+        surveryAnswers.add(q1);
+        surveryAnswers.add(q2);
+        surveryAnswers.add(q3);
+        String surveryAnswersJson = gson.toJson(surveryAnswers);
+        builder.append(String
+            .format("%d,%d,\"%s\"", personId, townId, surveryAnswersJson));
+        builder.append("\n");
+        currentRecord = builder.toString().getBytes();
+    }
+
+    @Override public int read() throws IOException {
+        if (currentRecord == null) {
+            return -1;
+        }
+        if (currentBufferIndex == currentRecord.length) {
+            getNextRecord();
+            currentBufferIndex = 0;
+            if (currentRecord == null) {
+                return -1;
+            }
+        }
+        int retValue = currentRecord[currentBufferIndex];
+        currentBufferIndex++;
+        return retValue;
+    }
+}
+```
+  
