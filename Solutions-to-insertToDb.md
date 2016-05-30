@@ -59,12 +59,13 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
  ```
 #Solution 4 - create mysql input csv file and use LoadFromFile
 ```java
-   public void insertInputToDbByLoadFromFile(String csvFile, int townId) throws IOException {
+    public void insertInputToDbByLoadFromFile(String csvFile, int townId) throws IOException {
         BufferedReader br = getBufferedReader(csvFile);
         String line;
         boolean firstSkipped = false;
         String tempFile = "C:\\examples\\temp.csv";
         FileWriter csvFileWriter = new FileWriter(tempFile);
+        Stopwatch watch = Stopwatch.createStarted();
         while ((line = br.readLine()) != null) {
             if (!firstSkipped) {
                 firstSkipped = true;
@@ -72,9 +73,10 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
             }
             Record record = createRecord(line.split(","), townId);
             csvFileWriter.write(String
-                .format("%d,%d,\"%s\"", record.personId, record.townId, record.surveryAnswers));
+                .format("%d,%d,%s", record.personId, record.townId, StringEscapeUtils.escapeCsv(record.surveryAnswers)));
             csvFileWriter.write("\n");
         }
+        System.out.println(watch.elapsed(TimeUnit.MILLISECONDS));
         csvFileWriter.close();
         tempFile = tempFile.replaceAll("\\\\","\\\\\\\\");
         String loadFromFileQuery = String.format(
@@ -82,23 +84,6 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
             tempFile);
         jdbcTemplate.execute(loadFromFileQuery);
     }
-```
-#Solution 5 - Use Inputstream and loadFromfile
-
-```java 
- public void insertInputToDbByLoadFromInputStream(String csvFile, int townId)
-        throws IOException, SQLException {
-        String query =
-            "LOAD DATA LOCAL INFILE 'input.csv' INTO TABLE survery_results  FIELDS TERMINATED BY ',' ESCAPED BY '\"' ENCLOSED BY '\"' LINES TERMINATED BY '\\n'";
-        Connection conn = jdbcTemplate.getDataSource().getConnection();
-        PreparedStatement statement;
-        statement = conn.prepareStatement(query);
-        com.mysql.jdbc.PreparedStatement mysqlStatement;
-        mysqlStatement = statement.unwrap(com.mysql.jdbc.PreparedStatement.class);
-        mysqlStatement.setLocalInfileInputStream(new CustomInputStream(getBufferedReader(csvFile),townId));
-        mysqlStatement.execute();
-    }
-
 ```
 ## Custom input stream implementation 
 
