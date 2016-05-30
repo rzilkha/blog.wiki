@@ -99,11 +99,12 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
         mysqlStatement.execute();
     }
 
-# Custom input stream implementation 
+```
+## Custom input stream implementation 
 
  
 ```java
-package com.leadspace.bulk.target.list.amq;
+ 
 import com.google.gson.Gson;
 import java.io.BufferedReader;
 import java.io.IOException;
