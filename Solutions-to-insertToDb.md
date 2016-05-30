@@ -99,9 +99,9 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
         mysqlStatement.execute();
     }
 
-## Custom input stream implementation 
+# Custom input stream implementation 
 
-## First we create a custom input stream to be used later by jdbc 
+ 
 ```java
 package com.leadspace.bulk.target.list.amq;
 import com.google.gson.Gson;
