@@ -7,6 +7,9 @@ town_id int  ,
 survery_answers text 
 )ENGINE=InnoDB DEFAULT CHARSET=utf8;
 ```
+```
+File headers :   
+personId, q1,q2,q3 
 
 #DAO
 ```java
