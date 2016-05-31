@@ -55,6 +55,34 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
         });
 
     }
+```
+#Solution 3 - Multiple small batches
+```java
+    public void insertInputToDbDividedBatches(String csvFile, int townId) throws IOException {
+        BufferedReader br = getBufferedReader(csvFile);
+        String line="";
+        String insertQuery =
+            "insert into survery_results (`person_id`,`town_id`,survery_answers) values(?,?,?)";
+        boolean firstSkipped = false;
+        List<Record> records = new ArrayList<>();
+        int count=0;
+        while ((line = br.readLine()) != null) {
+            if (!firstSkipped) {
+                firstSkipped = true;
+                continue;
+            }
+            count++;
+            Record record = createRecord(line.split(","), townId);
+            records.add(record);
+            if(count%10==0){
+                loadBatch(insertQuery, records);
+                records.clear();
+            }
+        }
+        if(records.size()>0){
+            loadBatch(insertQuery,records);
+        }
+    }
 
  ```
 #Solution 4 - create mysql input csv file and use LoadFromFile
