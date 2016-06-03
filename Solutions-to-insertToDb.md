@@ -119,7 +119,6 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
                 .format("%d,%d,%s", record.personId, record.townId, StringEscapeUtils.escapeCsv(record.surveryAnswers)));
             csvFileWriter.write("\n");
         }
-        System.out.println(watch.elapsed(TimeUnit.MILLISECONDS));
         csvFileWriter.close();
         tempFile = tempFile.replaceAll("\\\\","\\\\\\\\");
         String loadFromFileQuery = String.format(
