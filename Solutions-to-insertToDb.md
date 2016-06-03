@@ -24,45 +24,52 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
 
 #Solution 2 - Use batch jdbcTemplate batch Insert
 ```java
-  public void insertInputToDbBatch(String csvFile, int townId) throws IOException {
+ public void insertInputToDbBatch(String csvFile, int townId) throws IOException, SQLException {
+
+        DataSource ds = jdbcTemplate.getDataSource();
+        Connection connection = ds.getConnection();
+        connection.setAutoCommit(false);
         BufferedReader br = getBufferedReader(csvFile);
         String line="";
         String insertQuery =
             "insert into survery_results (`person_id`,`town_id`,survery_answers) values(?,?,?)";
+        PreparedStatement preparedStatement = connection.prepareStatement(insertQuery);
         boolean firstSkipped = false;
         List<Record> records = new ArrayList<>();
+        int i=0;
         while ((line = br.readLine()) != null) {
             if (!firstSkipped) {
                 firstSkipped = true;
                 continue;
             }
             Record record = createRecord(line.split(","), townId);
+            preparedStatement.setInt(1,record.personId);
+            preparedStatement.setInt(2, record.townId);
+            preparedStatement.setString(3, record.surveryAnswers);
+            preparedStatement.addBatch();
             records.add(record);
         }
 
-        jdbcTemplate.batchUpdate(insertQuery, new BatchPreparedStatementSetter() {
-            @Override public void setValues(PreparedStatement preparedStatement, int i)
-                throws SQLException {
-                Record record = records.get(i);
-                preparedStatement.setInt(1, record.personId);
-                preparedStatement.setInt(2, record.townId);
-                preparedStatement.setString(3, record.surveryAnswers);
-            }
-
-            @Override public int getBatchSize() {
-                return records.size();
-            }
-        });
+        preparedStatement.executeBatch();
+        connection.commit();
+        connection.close();
+       // loadBatch(insertQuery, records);
 
     }
+
 ```
 #Solution 3 - Multiple small batches
 ```java
-    public void insertInputToDbDividedBatches(String csvFile, int townId) throws IOException {
+   public void insertInputToDbDividedBatches(String csvFile, int townId)
+        throws IOException, SQLException {
+        DataSource ds = jdbcTemplate.getDataSource();
+        Connection connection = ds.getConnection();
+        connection.setAutoCommit(false);
         BufferedReader br = getBufferedReader(csvFile);
         String line="";
         String insertQuery =
             "insert into survery_results (`person_id`,`town_id`,survery_answers) values(?,?,?)";
+        PreparedStatement preparedStatement = connection.prepareStatement(insertQuery);
         boolean firstSkipped = false;
         List<Record> records = new ArrayList<>();
         int count=0;
@@ -74,16 +81,24 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
             count++;
             Record record = createRecord(line.split(","), townId);
             records.add(record);
-            if(count%10==0){
-                loadBatch(insertQuery, records);
-                records.clear();
+
+            preparedStatement.setInt(1,record.personId);
+            preparedStatement.setInt(2, record.townId);
+            preparedStatement.setString(3, record.surveryAnswers);
+            preparedStatement.addBatch();
+
+            if(count%1000==0){
+                preparedStatement.executeBatch();
+                preparedStatement.clearBatch();
             }
+           
         }
         if(records.size()>0){
-            loadBatch(insertQuery,records);
+            preparedStatement.executeBatch();
+            preparedStatement.clearBatch();
         }
-    }
-
+        connection.commit();
+        connection.close();
  ```
 #Solution 4 - create mysql input csv file and use LoadFromFile
 ```java
