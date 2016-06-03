@@ -22,7 +22,7 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
 
 ```
 
-#Solution 2 - Use batch jdbcTemplate batch Insert
+#Solution 2 - Use jdbc batches
 ```java
  public void insertInputToDbBatch(String csvFile, int townId) throws IOException, SQLException {
 
