@@ -58,7 +58,7 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
     }
 
 ```
-#Solution 3 - Multiple small batches
+#Solution 3 - Multiple 1k small batches
 ```java
    public void insertInputToDbDividedBatches(String csvFile, int townId)
         throws IOException, SQLException {
