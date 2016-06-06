@@ -10,7 +10,7 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
         BufferedReader br = getBufferedReader(csvFile);
         String line="";
         String insertQuery =
-            "insert into survery_results (`person_id`,`town_id`,survery_answers) values(?,?,?)";
+            "insert into survey_results (`person_id`,`town_id`,survey_answers) values(?,?,?)";
         boolean firstSkipped = false;
         while ((line = br.readLine()) != null) {
             if (!firstSkipped) {
@@ -21,7 +21,7 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
             jdbcTemplate.update(insertQuery, preparedStatement -> {
                 preparedStatement.setInt(1, record.personId);
                 preparedStatement.setInt(2, record.townId);
-                preparedStatement.setString(3, record.surveryAnswers);
+                preparedStatement.setString(3, record.surveyAnswers);
             });
         }
     }
@@ -38,7 +38,7 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
         BufferedReader br = getBufferedReader(csvFile);
         String line="";
         String insertQuery =
-            "insert into survery_results (`person_id`,`town_id`,survery_answers) values(?,?,?)";
+            "insert into survey_results (`person_id`,`town_id`,survey_answers) values(?,?,?)";
         PreparedStatement preparedStatement = connection.prepareStatement(insertQuery);
         boolean firstSkipped = false;
         List<Record> records = new ArrayList<>();
@@ -51,7 +51,7 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
             Record record = createRecord(line.split(","), townId);
             preparedStatement.setInt(1,record.personId);
             preparedStatement.setInt(2, record.townId);
-            preparedStatement.setString(3, record.surveryAnswers);
+            preparedStatement.setString(3, record.surveyAnswers);
             preparedStatement.addBatch();
             records.add(record);
         }
@@ -74,7 +74,7 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
         BufferedReader br = getBufferedReader(csvFile);
         String line="";
         String insertQuery =
-            "insert into survery_results (`person_id`,`town_id`,survery_answers) values(?,?,?)";
+            "insert into survey_results (`person_id`,`town_id`,survey_answers) values(?,?,?)";
         PreparedStatement preparedStatement = connection.prepareStatement(insertQuery);
         boolean firstSkipped = false;
         List<Record> records = new ArrayList<>();
@@ -90,7 +90,7 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
 
             preparedStatement.setInt(1,record.personId);
             preparedStatement.setInt(2, record.townId);
-            preparedStatement.setString(3, record.surveryAnswers);
+            preparedStatement.setString(3, record.surveyAnswers);
             preparedStatement.addBatch();
 
             if(count%1000==0){
@@ -122,13 +122,13 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
             }
             Record record = createRecord(line.split(","), townId);
             csvFileWriter.write(String
-                .format("%d,%d,%s", record.personId, record.townId, StringEscapeUtils.escapeCsv(record.surveryAnswers)));
+                .format("%d,%d,%s", record.personId, record.townId, StringEscapeUtils.escapeCsv(record.surveyAnswers)));
             csvFileWriter.write("\n");
         }
         csvFileWriter.close();
         tempFile = tempFile.replaceAll("\\\\","\\\\\\\\");
         String loadFromFileQuery = String.format(
-            "LOAD DATA LOCAL INFILE '%s' INTO TABLE survery_results  FIELDS TERMINATED BY ',' ESCAPED BY '\"' ENCLOSED BY '\"' LINES TERMINATED BY '\\n' ",
+            "LOAD DATA LOCAL INFILE '%s' INTO TABLE survey_results  FIELDS TERMINATED BY ',' ESCAPED BY '\"' ENCLOSED BY '\"' LINES TERMINATED BY '\\n' ",
             tempFile);
         jdbcTemplate.execute(loadFromFileQuery);
     }
@@ -137,7 +137,7 @@ public void insertInputToDb(String csvFile, int townId) throws IOException {
 #Solution 5 - use jdbc input stream load 
 ```java
   String query =
-            "LOAD DATA LOCAL INFILE 'input.csv' INTO TABLE survery_results  FIELDS TERMINATED BY ',' ESCAPED BY '\"' ENCLOSED BY '\"' LINES TERMINATED BY '\\n'";
+            "LOAD DATA LOCAL INFILE 'input.csv' INTO TABLE survey_results  FIELDS TERMINATED BY ',' ESCAPED BY '\"' ENCLOSED BY '\"' LINES TERMINATED BY '\\n'";
         Connection conn = jdbcTemplate.getDataSource().getConnection();
         PreparedStatement statement;
         statement = conn.prepareStatement(query);
@@ -189,16 +189,16 @@ public class CustomInputStream extends InputStream {
         StringBuilder builder = new StringBuilder();
         int personId = 0;
         personId = Integer.valueOf(csvLine[0]);
-        String q1 = csvLine[1];
-        String q2 = csvLine[2];
-        String q3 = csvLine[3];
-        List<String> surveryAnswers = new ArrayList<>();
-        surveryAnswers.add(q1);
-        surveryAnswers.add(q2);
-        surveryAnswers.add(q3);
-        String surveryAnswersJson = gson.toJson(surveryAnswers);
+        String question1 = csvLine[1];
+        String question2 = csvLine[2];
+        String question3 = csvLine[3];
+        List<String> surveyAnswers = new ArrayList<>();
+        surveyAnswers.add(question1);
+        surveyAnswers.add(question2);
+        surveyAnswers.add(question3);
+        String surveyAnswersJson = gson.toJson(surveyAnswers);
         builder.append(String
-            .format("%d,%d,%s", personId, townId, StringEscapeUtils.escapeCsv(surveryAnswersJson)));
+            .format("%d,%d,%s", personId, townId, StringEscapeUtils.escapeCsv(surveyAnswersJson)));
         builder.append("\n");
         currentRecord = builder.toString().getBytes();
     }
