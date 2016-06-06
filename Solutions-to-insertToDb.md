@@ -1,5 +1,11 @@
 #Solution 1 - Insert 1 at a time
 ```java
+
+private BufferedReader getBufferedReader(String csvFile) throws FileNotFoundException {
+     BufferedReader br;
+     br = new BufferedReader(new FileReader(csvFile));
+     return br;
+}
 public void insertInputToDb(String csvFile, int townId) throws IOException {
         BufferedReader br = getBufferedReader(csvFile);
         String line="";
