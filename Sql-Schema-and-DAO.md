@@ -10,13 +10,13 @@ survery_answers text
  
 # File headers :   
 ```
-personId, q1,q2,q3 
+personId, question1,question2,question3 
 ```
 #DAO
 ```java
 public class Record {
     public int personId;
-    public String surveryAnswers;
+    public String surveyAnswers;
     public int townId;
 }
 
